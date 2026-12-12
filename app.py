@@ -48,6 +48,14 @@ class PredictionRequest(BaseModel):
 def health():
     return {"status": "ok", "model_loaded": True}
 
+@api.get("/features")
+def features():
+    return {
+        "cultivos": VALID_CROPS,
+        "features": [f for f in bundle["features"] if f != "tipo_cultivo"],
+        "defaults": {k: v for k, v in bundle["defaults"].items() if k != "tipo_cultivo"},
+    }
+
 @api.post("/predict")
 def predict(req: PredictionRequest):
     try:
