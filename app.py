@@ -5,6 +5,7 @@ import gradio as gr
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any
+from fastapi.middleware.cors import CORSMiddleware
 
 ARTIFACT_PATH = os.getenv("MODEL_PATH", "modelos_hidroponicos.joblib")
 bundle = joblib.load(ARTIFACT_PATH)
@@ -31,6 +32,13 @@ def infer(crop: str, overrides: Optional[Dict[str, Any]] = None):
     }
 
 api = FastAPI(title="API de modelos hidropónicos", version="1.0.0")
+
+api.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class PredictionRequest(BaseModel):
     tipo_cultivo: str = Field(..., examples=["lechuga"])
